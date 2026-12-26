@@ -10,13 +10,27 @@ import java.net.UnknownHostException;
 
 public class Client {
     public void run() throws UnknownHostException , IOException{
-        int port = 8081;
+        int port = 8080;
         InetAddress address = InetAddress.getByName("localhost");
-        Socket socket = new Socket(address, port);
+        
+        try (Socket socket = new Socket(address, port)) {
+            PrintWriter toServer = new PrintWriter(socket.getOutputStream(), true);
+            BufferedReader fromServer = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
-        PrintWriter toServer = new PrintWriter(socket.getOutputStream(), true);
-        BufferedReader fromServer = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-        socket.close();
+            toServer.println("Hello from client!");
+            String response = fromServer.readLine();
+            System.out.println("Server response: " + response);
+        }
     }    
+
+    public static void main(String[] args) {
+        Client client = new Client();
+        try {
+            client.run();
+        } catch (UnknownHostException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 }

@@ -11,22 +11,23 @@ public class Server {
     
     public void run() throws IOException{
         int port = 8080;
-        ServerSocket socket = new ServerSocket(port);
-        socket.setSoTimeout(10000);
-        while (true){
-            try{
+        try (ServerSocket socket = new ServerSocket(port)) {
+            socket.setSoTimeout(10000);
+            while (true){
                 System.out.println("Waiting for client on port " + socket.getLocalPort() + "...");
-                Socket acceptedSocket = socket.accept();
-                System.out.println("Just connected to " + acceptedSocket.getRemoteSocketAddress());
+                try (Socket acceptedSocket = socket.accept()) {
+                    System.out.println("Just connected to " + acceptedSocket.getRemoteSocketAddress());
 
-                PrintWriter toClient = new PrintWriter(acceptedSocket.getOutputStream(), true);
-                BufferedReader fromClient = new BufferedReader(new InputStreamReader(acceptedSocket.getInputStream()));
+                    PrintWriter toClient = new PrintWriter(acceptedSocket.getOutputStream(), true);
+                    BufferedReader fromClient = new BufferedReader(new InputStreamReader(acceptedSocket.getInputStream()));
 
-                toClient.println("Hello from server!");
-
-            }
-            catch (IOException e){
-                e.printStackTrace();
+                    toClient.println("Hello from server!");
+                    String clientMessage = fromClient.readLine();
+                    System.out.println("Client message: " + clientMessage);
+                }
+                catch (IOException e){
+                    e.printStackTrace();
+                }
             }
         }
     }
