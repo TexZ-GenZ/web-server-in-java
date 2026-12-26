@@ -6,31 +6,37 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 
 public class Server {
-    
-    public void run() throws IOException{
+
+    public void run() throws IOException {
         int port = 8080;
+
         try (ServerSocket socket = new ServerSocket(port)) {
             socket.setSoTimeout(10000);
-            while (true){
+            while (true) {
                 System.out.println("Waiting for client on port " + socket.getLocalPort() + "...");
                 try (Socket acceptedSocket = socket.accept()) {
                     System.out.println("Just connected to " + acceptedSocket.getRemoteSocketAddress());
 
                     PrintWriter toClient = new PrintWriter(acceptedSocket.getOutputStream(), true);
-                    BufferedReader fromClient = new BufferedReader(new InputStreamReader(acceptedSocket.getInputStream()));
+                    BufferedReader fromClient = new BufferedReader(
+                            new InputStreamReader(acceptedSocket.getInputStream()));
 
-                    toClient.println("Hello from server!");
                     String clientMessage = fromClient.readLine();
                     System.out.println("Client message: " + clientMessage);
-                }
-                catch (IOException e){
+                    toClient.println("Hello from server!\n");
+
+                } catch (SocketTimeoutException e) {
+                    System.out.println("No client connected. Continuing...");
+                } catch (IOException e) {
                     e.printStackTrace();
                 }
             }
         }
     }
+
     public static void main(String[] args) {
         Server server = new Server();
         try {
